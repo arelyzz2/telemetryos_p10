@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TelemetryOS - Dashboard, Telemetría y Monitoreo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: {
+        ink: '#0b101d', sidebar: '#0d1424', panel: '#111a2c', line: '#1c2740'
+      } } }
+    };
+  </script>
+  <script src="js/vendor/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-ink text-slate-200 antialiased font-sans">
+
+<div class="flex min-h-screen">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="hidden lg:flex w-[300px] shrink-0 flex-col justify-between sticky top-0 h-screen bg-sidebar border-r border-line p-6">
+    <div>
+      <div class="flex items-center gap-3 mb-10">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-white shadow-lg shadow-cyan-500/20">
+          <svg class="ico" style="width:22px;height:22px" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <span class="text-xl font-bold text-white tracking-tight">Telemetry<span class="text-cyan-400">OS</span></span>
+      </div>
+
+      <nav class="space-y-7">
+        <div>
+          <p class="nav-title">Vista principal</p>
+          <button class="nav-btn" data-nav="dashboard">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            Dashboard General
+          </button>
+        </div>
+        <div>
+          <p class="nav-title">Módulos especializados</p>
+          <button class="nav-btn" data-nav="telemetry">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/></svg>
+            Servicio Métricas Telemetría
+          </button>
+          <button class="nav-btn" data-nav="so">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            Servicio Monitoreo del SO
+          </button>
+        </div>
+        <div>
+          <p class="nav-title">Filtros de inspección</p>
+          <button class="nav-btn" data-nav="proc">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>
+            Procesos (/proc)
+          </button>
+          <button class="nav-btn" data-nav="sockets">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/></svg>
+            Sockets &amp; Red
+          </button>
+          <button class="nav-btn" data-nav="cgroups">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Cgroups &amp; RAM
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <div class="mb-4 rounded-xl border border-line bg-panel/60 p-3 text-xs">
+      <p class="mini-label">Agente</p>
+      <p class="text-slate-200 font-semibold truncate" id="sidebar-agent">sin datos</p>
+      <p class="text-slate-500 mt-1">Backend: <span class="font-mono" id="sidebar-api"></span></p>
+    </div>
+    <div class="border-t border-line pt-4 text-[11px] text-slate-500">
+      <p class="font-bold text-slate-300">EPIIS - UNAMBA</p>
+      <p>Proyecto 10: Telemetría y Monitoreo</p>
+    </div>
+  </aside>
+
+  <!-- ===================== CONTENIDO ===================== -->
+  <main class="flex-1 min-w-0 p-5 md:p-8 lg:p-10">
+
+    <!-- Navegación móvil -->
+    <div class="lg:hidden mb-5 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-white">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <select id="mobile-nav" class="flex-1 bg-panel border border-line rounded-lg px-3 py-2 text-sm text-slate-200">
+        <option value="dashboard">Dashboard General</option>
+        <option value="telemetry">Servicio Métricas Telemetría</option>
+        <option value="so">Servicio Monitoreo del SO</option>
+        <option value="proc">Procesos (/proc)</option>
+        <option value="sockets">Sockets &amp; Red</option>
+        <option value="cgroups">Cgroups &amp; RAM</option>
+      </select>
+    </div>
+
+    <!-- Cabecera -->
+    <header class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-6">
+      <div>
+        <h1 id="view-title" class="text-2xl md:text-[28px] font-bold text-white tracking-tight">Panel General de Telemetría y Monitoreo</h1>
+        <p id="view-subtitle" class="text-sm text-slate-400 mt-1">Supervisión integrada en tiempo real de métricas del Kernel del SO</p>
+      </div>
+      <div class="flex flex-col items-start sm:items-end gap-2">
+        <div class="flex flex-wrap gap-2">
+          <div id="status-badge" class="badge badge-off self-start whitespace-nowrap" title="Conexión navegador → backend">
+            <span class="dot"></span><span id="status-text">Conectando…</span>
+          </div>
+          <div id="agent-badge" class="badge badge-off self-start whitespace-nowrap" title="Estado del agente que envía las mediciones">
+            <span class="dot"></span><span id="agent-text">Agente: sin datos</span>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500">Última actualización: <span id="last-update" data-bind="last-update" class="font-mono text-slate-300">—</span></p>
+      </div>
+    </header>
+
+    <!-- Aviso sin conexión con el backend -->
+    <div id="offline-banner" class="hidden mb-6 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200">
+      <p class="font-semibold">No se pudo conectar con el backend (<span id="api-url" class="font-mono"></span>).</p>
+      <p class="mt-1 text-rose-200/80">Inícialo con <code class="font-mono bg-black/30 px-1.5 py-0.5 rounded">python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000</code> y este panel se reconectará solo. Mientras tanto no se muestran datos inventados.</p>
+    </div>
+
+    <!-- Aviso: backend vivo pero sin agente / agente caído -->
+    <div id="agent-banner" class="hidden mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"></div>
+
+    <!-- ============ VISTA: DASHBOARD ============ -->
+    <section data-view="dashboard" class="view space-y-6">
+      <div id="alert-banner" class="hidden alert-pulse rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-100"></div>
+
+      <div class="card !py-4 flex flex-wrap items-center gap-x-8 gap-y-3">
+        <div><p class="mini-label">Equipo monitoreado</p><p class="mini-val" data-bind="host">—</p></div>
+        <div><p class="mini-label">Sistema operativo</p><p class="mini-val" data-bind="os">—</p></div>
+        <div><p class="mini-label">Tiempo activo</p><p class="mini-val" data-bind="uptime">—</p></div>
+        <div><p class="mini-label">Estado</p><p class="mini-val" data-bind="health">—</p></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div class="card">
+          <div class="card-head"><span>Uso de CPU</span><span class="chip-ico text-sky-400">▣</span></div>
+          <p class="big"><span data-bind="cpu">—</span><span class="unit">%</span></p>
+          <div class="bar"><i class="bg-gradient-to-r from-blue-500 to-cyan-400" data-bar="cpu"></i></div>
+          <p class="sub" data-bind="cpu-sub">Esperando datos…</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Memoria RAM</span><span class="chip-ico text-pink-400">●</span></div>
+          <p class="big"><span data-bind="ram">—</span> <span class="unit" data-bind="ram-unit">GB</span></p>
+          <div class="bar"><i class="bg-gradient-to-r from-violet-500 to-indigo-400" data-bar="ram"></i></div>
+          <p class="sub" data-bind="ram-sub">Esperando datos…</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Almacenamiento</span><span class="chip-ico text-emerald-400">▤</span></div>
+          <p class="big"><span data-bind="disk">—</span><span class="unit">%</span></p>
+          <div class="bar"><i class="bg-gradient-to-r from-emerald-500 to-teal-400" data-bar="disk"></i></div>
+          <p class="sub" data-bind="disk-sub">Esperando datos…</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Telemetría Red</span><span class="chip-ico text-sky-400">◍</span></div>
+          <p class="big">Puerto <span data-bind="port">—</span></p>
+          <div class="bar"><i class="bg-gradient-to-r from-emerald-500 to-cyan-400" data-bar="link"></i></div>
+          <p class="sub" data-bind="net-sub">Socket TCP (API REST)</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="card-title !mb-0">CPU y RAM en tiempo real (%)</h3>
+          <span class="text-[10px] font-mono text-slate-500 tracking-wider">LÍNEA ROJA = UMBRAL 85 %</span>
+        </div>
+        <div class="relative h-[300px]"><canvas id="dashChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Flujo de Peticiones de Telemetría (JSON req/s)</h3>
+        <div class="relative h-[380px]"><canvas id="reqChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="card-title !mb-0">Alertas recientes</h3>
+          <span class="pill" data-bind="alerts-pill">—</span>
+        </div>
+        <div class="overflow-x-auto"><table class="tbl"><thead><tr>
+          <th>Fecha y hora</th><th>Equipo</th><th>Tipo</th><th>Gravedad</th><th>Descripción</th><th>Estado</th>
+        </tr></thead><tbody data-table="alerts-short"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ============ VISTA: MÉTRICAS TELEMETRÍA ============ -->
+    <section data-view="telemetry" class="view hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="card">
+          <div class="card-head"><span>Recolección /proc (agente)</span></div>
+          <p class="big"><span data-bind="req">—</span> <span class="unit">req/s</span></p>
+          <div class="bar"><i class="bg-gradient-to-r from-blue-500 to-cyan-400" data-bar="req"></i></div>
+          <p class="sub">Peticiones /api recibidas por el backend · latencia <span data-bind="latency">—</span> ms</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Transmisión Socket</span></div>
+          <p class="big">TCP / <span data-bind="port">—</span></p>
+          <div class="bar"><i class="bg-gradient-to-r from-emerald-500 to-cyan-400" data-bar="link"></i></div>
+          <p class="sub" data-bind="net-sub">Socket en escucha activa</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Historial de CPU y RAM (%)</h3>
+        <div class="relative h-[260px]"><canvas id="sysChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Tráfico de red medido por el agente (KB/s)</h3>
+        <div class="relative h-[220px]"><canvas id="netChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="card-title !mb-0">Historial de mediciones (SQLite)</h3>
+          <span class="pill" data-bind="history-pill">—</span>
+        </div>
+        <div class="overflow-x-auto"><table class="tbl"><thead><tr>
+          <th>#</th><th>Fecha y hora</th><th>Equipo</th><th>CPU</th><th>RAM</th><th>Disco</th><th>Red ↓ recibido</th><th>Red ↑ enviado</th>
+        </tr></thead><tbody data-table="history"></tbody></table></div>
+      </div>
+
+      <div class="card">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="card-title !mb-0">Alertas generadas</h3>
+          <span class="pill" data-bind="alerts-pill">—</span>
+        </div>
+        <div class="overflow-x-auto"><table class="tbl"><thead><tr>
+          <th>Fecha y hora</th><th>Equipo</th><th>Tipo</th><th>Gravedad</th><th>Descripción</th><th>Estado</th>
+        </tr></thead><tbody data-table="alerts"></tbody></table></div>
+      </div>
+
+      <div class="card">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="card-title !mb-0">Consola de Eventos de Telemetría en Tiempo Real</h3>
+          <span class="text-[10px] font-mono text-slate-500 tracking-wider">EVENT_STREAM</span>
+        </div>
+        <div id="console-log" class="console custom-scrollbar"></div>
+      </div>
+    </section>
+
+    <!-- ============ VISTA: MONITOREO DEL SO ============ -->
+    <section data-view="so" class="view hidden space-y-6">
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-5">
+        <div class="card">
+          <div class="card-head"><span>Estado de CPU</span></div>
+          <p class="big"><span data-bind="cpu">—</span><span class="unit">%</span></p>
+          <div class="bar"><i class="bg-gradient-to-r from-blue-500 to-cyan-400" data-bar="cpu"></i></div>
+          <p class="sub" data-bind="cpu-sub">—</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Uso RAM Sistema</span></div>
+          <p class="big"><span data-bind="ram">—</span> <span class="unit" data-bind="ram-unit">GB</span></p>
+          <div class="bar"><i class="bg-gradient-to-r from-violet-500 to-indigo-400" data-bar="ram"></i></div>
+          <p class="sub" data-bind="ram-sub">—</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Almacenamiento</span></div>
+          <p class="big"><span data-bind="disk">—</span><span class="unit">%</span></p>
+          <div class="bar"><i class="bg-gradient-to-r from-emerald-500 to-teal-400" data-bar="disk"></i></div>
+          <p class="sub" data-bind="disk-sub">Disco principal</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Salud del servicio</span></div>
+          <p class="big text-emerald-400" data-bind="health">—</p>
+          <div class="bar"><i class="bg-emerald-400" data-bar="link"></i></div>
+          <p class="sub"><span data-bind="os">—</span> · activo <span data-bind="uptime">—</span></p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="card-title !mb-0">Procesos con mayor consumo de RAM</h3>
+          <span class="pill" data-bind="proc-pill">—</span>
+        </div>
+        <div class="overflow-x-auto"><table class="tbl"><thead><tr>
+          <th>PID</th><th>Proceso / Servicio</th><th>Estado</th><th>Inodos / FDs</th><th>Consumo RAM</th>
+        </tr></thead><tbody data-table="so"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ============ VISTA: PROCESOS ============ -->
+    <section data-view="proc" class="view hidden space-y-6">
+      <div class="card">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <h3 class="card-title !mb-0">Auditoría de Procesos e Inodos Monitoreados (/proc)</h3>
+          <div class="flex gap-2">
+            <input id="proc-search" type="search" placeholder="Filtrar por nombre o PID…" class="field w-52">
+            <select id="proc-status" class="field">
+              <option value="">Todos</option><option>RUNNING</option><option>LISTEN</option><option>SLEEP</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto"><table class="tbl"><thead><tr>
+          <th>PID</th><th>Proceso / Servicio</th><th>Estado</th><th>Inodos / FDs</th><th>Consumo RAM</th>
+        </tr></thead><tbody data-table="proc"></tbody></table></div>
+        <p class="sub mt-3">Mostrando los <span data-bind="proc-shown">—</span> procesos con más RAM de <span data-bind="proc-total">—</span> en total.</p>
+      </div>
+    </section>
+
+    <!-- ============ VISTA: SOCKETS & RED ============ -->
+    <section data-view="sockets" class="view hidden space-y-6">
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-5">
+        <div class="card">
+          <div class="card-head"><span>Puerto REST</span></div>
+          <p class="big"><span data-bind="port">—</span> <span class="unit">TCP</span></p>
+          <div class="bar"><i class="bg-gradient-to-r from-emerald-500 to-cyan-400" data-bar="link"></i></div>
+          <p class="sub">Estado: escucha activa</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Tráfico entrada</span></div>
+          <p class="big" data-bind="rx">—</p>
+          <div class="bar"><i class="bg-gradient-to-r from-blue-500 to-cyan-400" data-bar="rx"></i></div>
+          <p class="sub">Bytes recibidos por la red</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Tráfico salida</span></div>
+          <p class="big" data-bind="tx">—</p>
+          <div class="bar"><i class="bg-gradient-to-r from-violet-500 to-pink-400" data-bar="tx"></i></div>
+          <p class="sub">Bytes enviados por la red</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Conexiones establecidas</span></div>
+          <p class="big" data-bind="est">—</p>
+          <div class="bar"><i class="bg-gradient-to-r from-teal-400 to-emerald-400" data-bar="est"></i></div>
+          <p class="sub" data-bind="conn-sub">—</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Sockets TCP en escucha</h3>
+        <div class="overflow-x-auto"><table class="tbl"><thead><tr>
+          <th>Puerto</th><th>Dirección</th><th>Protocolo</th><th>PID</th><th>Proceso</th>
+        </tr></thead><tbody data-table="sockets"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ============ VISTA: CGROUPS & RAM ============ -->
+    <section data-view="cgroups" class="view hidden space-y-6">
+      <div id="cgroup-note" class="hidden rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"></div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="card">
+          <div class="card-head"><span>Límite memoria cgroup</span></div>
+          <p class="big" data-bind="cg-ram">—</p>
+          <div class="bar"><i class="bg-gradient-to-r from-pink-500 to-rose-400" data-bar="cg-ram"></i></div>
+          <p class="sub" data-bind="cg-ram-sub">—</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Límite CPU cgroup</span></div>
+          <p class="big" data-bind="cg-cpu">—</p>
+          <div class="bar"><i class="bg-gradient-to-r from-indigo-500 to-blue-400" data-bar="cg-cpu"></i></div>
+          <p class="sub" data-bind="cg-cpu-sub">—</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>RAM física del equipo</span></div>
+          <p class="big"><span data-bind="ram">—</span> <span class="unit" data-bind="ram-unit">GB</span></p>
+          <div class="bar"><i class="bg-gradient-to-r from-violet-500 to-indigo-400" data-bar="ram"></i></div>
+          <p class="sub" data-bind="ram-sub">—</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+[Unit]
+Description=TelemetryOS API
+After=network.target
+[Service]
+Type=simple
+WorkingDirectory=%h/telemetryos
+ExecStart=%h/telemetryos/.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+EnvironmentFile=-%h/telemetryos/.env
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+[Install]
+WantedBy=default.target

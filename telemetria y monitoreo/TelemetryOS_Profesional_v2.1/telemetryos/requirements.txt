@@ -1,0 +1,3 @@
+# Todo el proyecto en una sola instalación (backend + agente en el mismo equipo)
+-r backend/requirements.txt
+-r agent/requirements.txt
