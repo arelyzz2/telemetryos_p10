@@ -1,0 +1,94 @@
+body { font-family: 'Inter', system-ui, sans-serif; }
+.font-mono, code, .console, .tbl td.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+/* ---------- Iconos ---------- */
+.ico { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2;
+       stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+/* ---------- Sidebar ---------- */
+.nav-title { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+             color: #64748b; margin: 0 0 10px 10px; }
+.nav-btn { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
+           padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 500;
+           color: #94a3b8; transition: background .15s, color .15s; }
+.nav-btn:hover { color: #e2e8f0; background: #121b2e; }
+.nav-btn.active { background: rgba(59, 130, 246, .14); color: #60a5fa; font-weight: 600; }
+
+/* ---------- Tarjetas ---------- */
+.card { background: #111a2c; border: 1px solid #1c2740; border-radius: 16px; padding: 22px 24px;
+        box-shadow: 0 1px 0 rgba(255,255,255,.02) inset; }
+.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+             font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #94a3b8; }
+.card-title { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 18px; }
+.chip-ico { font-size: 13px; }
+.big { font-size: 38px; line-height: 1.15; font-weight: 800; color: #fff; letter-spacing: -.02em; margin: 6px 0 14px; }
+.unit { font-size: 16px; font-weight: 500; color: #94a3b8; letter-spacing: 0; }
+.sub { font-size: 13px; color: #94a3b8; margin-top: 12px; }
+.bar { height: 6px; border-radius: 99px; background: #0a101c; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .6s ease; }
+
+/* ---------- Badge de estado ---------- */
+.badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px;
+         font-size: 13px; font-weight: 600; border: 1px solid; }
+.badge .dot { width: 8px; height: 8px; border-radius: 99px; background: currentColor; }
+.badge-on  { color: #34d399; background: rgba(16,185,129,.1); border-color: rgba(16,185,129,.3); }
+.badge-on .dot { animation: pulse 1.6s infinite; }
+.badge-off { color: #fb7185; background: rgba(244,63,94,.1); border-color: rgba(244,63,94,.3); }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ---------- Tablas ---------- */
+.tbl { width: 100%; font-size: 13px; text-align: left; border-collapse: collapse; }
+.tbl thead th { background: #0b101d; color: #94a3b8; font-size: 11px; font-weight: 700;
+                letter-spacing: .06em; text-transform: uppercase; padding: 12px 14px; white-space: nowrap; }
+.tbl thead th:first-child { border-radius: 8px 0 0 8px; }
+.tbl thead th:last-child  { border-radius: 0 8px 8px 0; }
+.tbl tbody td { padding: 12px 14px; border-bottom: 1px solid #1a2438; color: #cbd5e1; }
+.tbl tbody tr:hover td { background: rgba(255,255,255,.015); }
+.tbl .pid { color: #22d3ee; font-weight: 700; }
+.tbl .name { color: #fff; font-weight: 600; }
+.tbl .empty { text-align: center; color: #64748b; padding: 28px; }
+.tag { display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+.tag-RUNNING { background: rgba(16,185,129,.16); color: #34d399; }
+.tag-LISTEN  { background: rgba(59,130,246,.16); color: #60a5fa; }
+.tag-SLEEP   { background: rgba(100,116,139,.2); color: #94a3b8; }
+.pill { font-size: 12px; padding: 4px 10px; border-radius: 8px; background: #1a2438; color: #22d3ee; border: 1px solid #263353; }
+
+/* ---------- Formularios ---------- */
+.field { background: #0b101d; border: 1px solid #1c2740; color: #e2e8f0; border-radius: 10px;
+         padding: 8px 12px; font-size: 13px; outline: none; }
+.field:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.15); }
+
+/* ---------- Consola ---------- */
+.console { background: #0a0f1b; border: 1px solid #1c2740; border-radius: 10px; padding: 14px 16px;
+           height: 230px; overflow-y: auto; font-size: 12px; line-height: 1.9; color: #22d3ee; }
+.console .t { color: #64748b; margin-right: 8px; }
+.console .err { color: #fb7185; }
+.console .ok  { color: #34d399; }
+
+/* ---------- Scroll y transición de vistas ---------- */
+.custom-scrollbar::-webkit-scrollbar { width: 6px; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+.view { animation: fade .25s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Alertas e indicadores añadidos ---------- */
+.tag-critical { background: rgba(244,63,94,.18); color: #fb7185; }
+.tag-warning  { background: rgba(245,158,11,.18); color: #fbbf24; }
+.tag-ACTIVA   { background: rgba(244,63,94,.18); color: #fb7185; }
+.tag-RESUELTA { background: rgba(16,185,129,.16); color: #34d399; }
+.badge-warn { color: #fbbf24; background: rgba(245,158,11,.1); border-color: rgba(245,158,11,.3); }
+.tbl .msg { white-space: normal; min-width: 280px; }
+.stale { opacity: .55; }
+
+/* ---------- Mejoras del index ---------- */
+.mini-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
+.mini-val { font-size: 15px; font-weight: 600; color: #fff; margin-top: 2px; }
+.card { transition: border-color .2s, transform .2s; }
+.card:hover { border-color: #263353; }
+.bar > i.bar-danger { background-image: linear-gradient(to right, #f43f5e, #fb7185) !important; }
+.alert-pulse { animation: glow 2s infinite; }
+@keyframes glow { 0%,100% { box-shadow: 0 0 0 0 rgba(244,63,94,.0); } 50% { box-shadow: 0 0 18px 0 rgba(244,63,94,.25); } }
+
+/* Accesibilidad */
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

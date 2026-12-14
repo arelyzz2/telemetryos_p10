@@ -1,0 +1,14 @@
+[Unit]
+Description=TelemetryOS Linux agent
+After=telemetryos-backend.service
+Wants=telemetryos-backend.service
+[Service]
+Type=simple
+WorkingDirectory=%h/telemetryos
+ExecStart=%h/telemetryos/.venv/bin/python -m agent.agent
+EnvironmentFile=-%h/telemetryos/.env
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+[Install]
+WantedBy=default.target
